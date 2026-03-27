@@ -1,31 +1,28 @@
 from __future__ import annotations
-
 import optparse
 from abc import ABCMeta, abstractmethod
 from collections.abc import Iterator
 from contextlib import contextmanager
-
 from pip._internal.commands.install import InstallCommand
 from pip._internal.index.package_finder import PackageFinder
 from pip._internal.models.index import PyPI
 from pip._internal.network.session import PipSession
 from pip._internal.req import InstallRequirement
 
-
 class BaseRepository(metaclass=ABCMeta):
     DEFAULT_INDEX_URL = PyPI.simple_url
 
     def clear_caches(self) -> None:
         """Should clear any caches used by the implementation."""
+        pass
 
     @abstractmethod
-    def find_best_match(
-        self, ireq: InstallRequirement, prereleases: bool | None
-    ) -> InstallRequirement:
+    def find_best_match(self, ireq: InstallRequirement, prereleases: bool | None) -> InstallRequirement:
         """
         Returns a pinned InstallRequirement object that indicates the best match
         for the given InstallRequirement according to the external repository.
         """
+        pass
 
     @abstractmethod
     def get_dependencies(self, ireq: InstallRequirement) -> set[InstallRequirement]:
@@ -34,6 +31,7 @@ class BaseRepository(metaclass=ABCMeta):
         dependencies (also InstallRequirements, but not necessarily pinned).
         They indicate the secondary dependencies for the given requirement.
         """
+        pass
 
     @abstractmethod
     def get_hashes(self, ireq: InstallRequirement) -> set[str]:
@@ -42,6 +40,7 @@ class BaseRepository(metaclass=ABCMeta):
         all of the files for a given requirement. It is not acceptable for an
         editable or unpinned requirement to be passed to this function.
         """
+        pass
 
     @abstractmethod
     @contextmanager
@@ -49,23 +48,28 @@ class BaseRepository(metaclass=ABCMeta):
         """
         Monkey patches pip.Wheel to allow wheels from all platforms and Python versions.
         """
+        pass
 
     @property
     @abstractmethod
     def options(self) -> optparse.Values:
         """Returns parsed pip options"""
+        pass
 
     @property
     @abstractmethod
     def session(self) -> PipSession:
         """Returns a session to make requests"""
+        pass
 
     @property
     @abstractmethod
     def finder(self) -> PackageFinder:
         """Returns a package finder to interact with simple repository API (PEP 503)"""
+        pass
 
     @property
     @abstractmethod
     def command(self) -> InstallCommand:
         """Return an install command."""
+        pass

@@ -1,24 +1,18 @@
 from __future__ import annotations
-
 import json
 import os
 import platform
 import sys
 import typing as _t
 from collections.abc import Iterable
-
 from pip._internal.req import InstallRequirement
 from pip._vendor.packaging.requirements import Requirement
-
 from .exceptions import PipToolsError
 from .utils import as_tuple, key_from_req, lookup_table_from_tuples
-
 CacheKey = tuple[str, str]
 CacheLookup = dict[str, list[str]]
 CacheDict = dict[str, CacheLookup]
-
-_PEP425_PY_TAGS = {"cpython": "cp", "pypy": "pp", "ironpython": "ip", "jython": "jy"}
-
+_PEP425_PY_TAGS = {'cpython': 'cp', 'pypy': 'pp', 'ironpython': 'ip', 'jython': 'jy'}
 
 def _implementation_name() -> str:
     """
@@ -27,36 +21,19 @@ def _implementation_name() -> str:
     Similar to PEP 425, however the minor version is separated from the major to
     differentiate "3.10" and "31.0".
     """
-    implementation_name = platform.python_implementation().lower()
-    implementation = _PEP425_PY_TAGS.get(implementation_name, "??")
-    return "{}{}.{}".format(implementation, *sys.version_info)
-
+    pass
 
 class CorruptCacheError(PipToolsError):
+
     def __init__(self, path: str):
         self.path = path
 
     def __str__(self) -> str:
-        lines = [
-            "The dependency cache seems to have been corrupted.",
-            "Inspect, or delete, the following file:",
-            f"  {self.path}",
-        ]
+        lines = ['The dependency cache seems to have been corrupted.', 'Inspect, or delete, the following file:', f'  {self.path}']
         return os.linesep.join(lines)
 
-
 def read_cache_file(cache_file_path: str) -> CacheDict:
-    with open(cache_file_path, encoding="utf-8") as cache_file:
-        try:
-            doc = json.load(cache_file)
-        except (json.JSONDecodeError, UnicodeDecodeError):
-            raise CorruptCacheError(cache_file_path)
-
-        # Check version and load the contents
-        if doc["__format__"] != 1:
-            raise ValueError("Unknown cache file format")
-        return _t.cast(CacheDict, doc["dependencies"])
-
+    pass
 
 class DependencyCache:
     """
@@ -73,8 +50,7 @@ class DependencyCache:
 
     def __init__(self, cache_dir: str):
         os.makedirs(cache_dir, exist_ok=True)
-        cache_filename = f"depcache-{_implementation_name()}.json"
-
+        cache_filename = f'depcache-{_implementation_name()}.json'
         self._cache_file = os.path.join(cache_dir, cache_filename)
         self._cache: CacheDict | None = None
 
@@ -84,12 +60,7 @@ class DependencyCache:
         The dictionary that is the actual in-memory cache.  This property
         lazily loads the cache from disk.
         """
-        if self._cache is None:
-            try:
-                self._cache = read_cache_file(self._cache_file)
-            except FileNotFoundError:
-                self._cache = {}
-        return self._cache
+        pass
 
     def as_cache_key(self, ireq: InstallRequirement) -> CacheKey:
         """
@@ -106,22 +77,14 @@ class DependencyCache:
 
         ("ipython", "2.1.0[nbconvert,notebook]")
         """
-        name, version, extras = as_tuple(ireq)
-        if not extras:
-            extras_string = ""
-        else:
-            extras_string = f"[{','.join(extras)}]"
-        return name, f"{version}{extras_string}"
+        pass
 
     def write_cache(self) -> None:
         """Write the cache to disk as JSON."""
-        doc = {"__format__": 1, "dependencies": self._cache}
-        with open(self._cache_file, "w", encoding="utf-8") as f:
-            json.dump(doc, f, sort_keys=True)
+        pass
 
     def clear(self) -> None:
-        self._cache = {}
-        self.write_cache()
+        pass
 
     def __contains__(self, ireq: InstallRequirement) -> bool:
         pkgname, pkgversion_and_extras = self.as_cache_key(ireq)
@@ -137,9 +100,7 @@ class DependencyCache:
         self.cache[pkgname][pkgversion_and_extras] = values
         self.write_cache()
 
-    def reverse_dependencies(
-        self, ireqs: Iterable[InstallRequirement]
-    ) -> dict[str, set[str]]:
+    def reverse_dependencies(self, ireqs: Iterable[InstallRequirement]) -> dict[str, set[str]]:
         """
         Return a lookup table of reverse dependencies for all the given ireqs.
 
@@ -148,12 +109,9 @@ class DependencyCache:
         This is typically no problem if you use this function after the entire
         dependency tree is resolved.
         """
-        ireqs_as_cache_values = [self.as_cache_key(ireq) for ireq in ireqs]
-        return self._reverse_dependencies(ireqs_as_cache_values)
+        pass
 
-    def _reverse_dependencies(
-        self, cache_keys: Iterable[tuple[str, str]]
-    ) -> dict[str, set[str]]:
+    def _reverse_dependencies(self, cache_keys: Iterable[tuple[str, str]]) -> dict[str, set[str]]:
         """
         Return a lookup table of reverse dependencies for all the given cache keys.
 
@@ -172,10 +130,4 @@ class DependencyCache:
              'pyflakes': ['flake8']}
 
         """
-        # First, collect all the dependencies into a sequence of (parent, child)
-        # tuples, like [('flake8', 'pep8'), ('flake8', 'mccabe'), ...]
-        return lookup_table_from_tuples(
-            (key_from_req(Requirement(dep_name)), name)
-            for name, version_and_extras in cache_keys
-            for dep_name in self.cache[name][version_and_extras]
-        )
+        pass
